@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>rAthena Script Toolkit</title>
+    <!-- CodeMirror 5 - funciona sem módulos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/theme/dracula.min.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Marked.js para renderizar Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Menu Bar -->
+        <nav class="menu-bar">
+            <div class="menu-bar-left">
+                <span class="logo-icon"><i data-lucide="swords" class="icon-sm"></i></span>
+                <!-- File Menu -->
+                <div class="menu-item">
+                    <span class="menu-title">File</span>
+                    <div class="menu-dropdown">
+                        <div class="menu-dropdown-item" id="menu-new-file">
+                            <span>New File</span>
+                            <span class="menu-shortcut">Ctrl+N</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-open-file">
+                            <span>Open File...</span>
+                            <span class="menu-shortcut">Ctrl+O</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-open-folder">
+                            <span>Open Folder...</span>
+                            <span class="menu-shortcut">Ctrl+K Ctrl+O</span>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <div class="menu-dropdown-item" id="menu-save">
+                            <span>Save</span>
+                            <span class="menu-shortcut">Ctrl+S</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-save-as">
+                            <span>Save As...</span>
+                            <span class="menu-shortcut">Ctrl+Shift+S</span>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <div class="menu-dropdown-item" id="menu-close-tab">
+                            <span>Close Tab</span>
+                            <span class="menu-shortcut">Ctrl+W</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Edit Menu -->
+                <div class="menu-item">
+                    <span class="menu-title">Edit</span>
+                    <div class="menu-dropdown">
+                        <div class="menu-dropdown-item" id="menu-undo">
+                            <span>Undo</span>
+                            <span class="menu-shortcut">Ctrl+Z</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-redo">
+                            <span>Redo</span>
+                            <span class="menu-shortcut">Ctrl+Y</span>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <div class="menu-dropdown-item" id="menu-cut">
+                            <span>Cut</span>
+                            <span class="menu-shortcut">Ctrl+X</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-copy">
+                            <span>Copy</span>
+                            <span class="menu-shortcut">Ctrl+C</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-paste">
+                            <span>Paste</span>
+                            <span class="menu-shortcut">Ctrl+V</span>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <div class="menu-dropdown-item" id="menu-find">
+                            <span>Find</span>
+                            <span class="menu-shortcut">Ctrl+F</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-replace">
+                            <span>Replace</span>
+                            <span class="menu-shortcut">Ctrl+H</span>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <div class="menu-dropdown-item" id="menu-format">
+                            <span>Format Code</span>
+                            <span class="menu-shortcut">Ctrl+Shift+F</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-toggle-comment">
+                            <span>Toggle Comment</span>
+                            <span class="menu-shortcut">Ctrl+/</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Selection Menu -->
+                <div class="menu-item">
+                    <span class="menu-title">Selection</span>
+                    <div class="menu-dropdown">
+                        <div class="menu-dropdown-item" id="menu-select-all">
+                            <span>Select All</span>
+                            <span class="menu-shortcut">Ctrl+A</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-select-line">
+                            <span>Select Line</span>
+                            <span class="menu-shortcut">Ctrl+L</span>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <div class="menu-dropdown-item" id="menu-duplicate-line">
+                            <span>Duplicate Line</span>
+                            <span class="menu-shortcut">Ctrl+D</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-move-line-up">
+                            <span>Move Line Up</span>
+                            <span class="menu-shortcut">Alt+↑</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-move-line-down">
+                            <span>Move Line Down</span>
+                            <span class="menu-shortcut">Alt+↓</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- View Menu -->
+                <div class="menu-item">
+                    <span class="menu-title">View</span>
+                    <div class="menu-dropdown">
+                        <div class="menu-dropdown-item" id="menu-toggle-sidebar">
+                            <span>Toggle Sidebar</span>
+                            <span class="menu-shortcut">Ctrl+B</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-toggle-minimap">
+                            <span>Toggle Minimap</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-toggle-whitespace">
+                            <span>Show Whitespace</span>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <div class="menu-dropdown-item" id="menu-zoom-in">
+                            <span>Zoom In</span>
+                            <span class="menu-shortcut">Ctrl++</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-zoom-out">
+                            <span>Zoom Out</span>
+                            <span class="menu-shortcut">Ctrl+-</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-zoom-reset">
+                            <span>Reset Zoom</span>
+                            <span class="menu-shortcut">Ctrl+0</span>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <div class="menu-dropdown-item" id="menu-toggle-theme">
+                            <span>Toggle Theme</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Go Menu -->
+                <div class="menu-item">
+                    <span class="menu-title">Go</span>
+                    <div class="menu-dropdown">
+                        <div class="menu-dropdown-item" id="menu-goto-line">
+                            <span>Go to Line...</span>
+                            <span class="menu-shortcut">Ctrl+G</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-goto-definition">
+                            <span>Go to Definition</span>
+                            <span class="menu-shortcut">F12</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-peek-definition">
+                            <span>Peek Definition</span>
+                            <span class="menu-shortcut">Alt+F12</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-find-references">
+                            <span>Find References</span>
+                            <span class="menu-shortcut">Shift+F12</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Run Menu -->
+                <div class="menu-item">
+                    <span class="menu-title">Run</span>
+                    <div class="menu-dropdown">
+                        <div class="menu-dropdown-item" id="menu-run">
+                            <i data-lucide="play" class="icon-sm"></i>
+                            <span>Start Execution</span>
+                            <span class="menu-shortcut">F5</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-pause">
+                            <i data-lucide="pause" class="icon-sm"></i>
+                            <span>Pause</span>
+                            <span class="menu-shortcut">F6</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-step">
+                            <i data-lucide="step-forward" class="icon-sm"></i>
+                            <span>Step Over</span>
+                            <span class="menu-shortcut">F7</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-stop">
+                            <i data-lucide="square" class="icon-sm"></i>
+                            <span>Stop Execution</span>
+                            <span class="menu-shortcut">F8</span>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <div class="menu-dropdown-item" id="menu-toggle-breakpoint">
+                            <i data-lucide="circle-dot" class="icon-sm"></i>
+                            <span>Toggle Breakpoint</span>
+                            <span class="menu-shortcut">F9</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-clear-breakpoints">
+                            <i data-lucide="circle-off" class="icon-sm"></i>
+                            <span>Clear Breakpoints</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tools Menu -->
+                <div class="menu-item">
+                    <span class="menu-title">Tools</span>
+                    <div class="menu-dropdown">
+                        <div class="menu-dropdown-item" id="menu-shop-generator">
+                            <i data-lucide="shopping-cart" class="icon-sm"></i>
+                            <span>Shop Generator</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-dead-code">
+                            <i data-lucide="search" class="icon-sm"></i>
+                            <span>Detect Dead Code</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-translation-wizard">
+                            <i data-lucide="globe" class="icon-sm"></i>
+                            <span>Translation Wizard</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-flow-analysis">
+                            <i data-lucide="git-branch" class="icon-sm"></i>
+                            <span>Flow Analysis</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-snippet-editor">
+                            <i data-lucide="code-2" class="icon-sm"></i>
+                            <span>Snippet Editor</span>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <div class="menu-dropdown-item" id="menu-player-config">
+                            <i data-lucide="gamepad-2" class="icon-sm"></i>
+                            <span>Player Configuration</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-commands-reference">
+                            <i data-lucide="book-open" class="icon-sm"></i>
+                            <span>Commands Reference</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Help Menu -->
+                <div class="menu-item">
+                    <span class="menu-title">Help</span>
+                    <div class="menu-dropdown">
+                        <!-- Temporariamente oculto - Em desenvolvimento -->
+                        <div class="menu-dropdown-item" id="menu-learning" style="display: none;">
+                            <i data-lucide="graduation-cap" class="icon-sm"></i>
+                            <span>Learning Mode</span>
+                            <span class="menu-shortcut">F1</span>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <div class="menu-dropdown-item" id="menu-keyboard-shortcuts">
+                            <i data-lucide="keyboard" class="icon-sm"></i>
+                            <span>Keyboard Shortcuts</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-documentation">
+                            <i data-lucide="book" class="icon-sm"></i>
+                            <span>Documentation</span>
+                        </div>
+                        <div class="menu-divider"></div>
+                        <div class="menu-dropdown-item" id="menu-settings">
+                            <i data-lucide="settings" class="icon-sm"></i>
+                            <span>Settings</span>
+                            <span class="menu-shortcut">Ctrl+,</span>
+                        </div>
+                        <div class="menu-dropdown-item" id="menu-about">
+                            <i data-lucide="info" class="icon-sm"></i>
+                            <span>About</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-bar-right">
+                <div class="execution-controls">
+                    <button id="btn-run" class="btn btn-run" title="Run (F5)">
+                        <i data-lucide="play" class="icon-sm"></i>
+                    </button>
+                    <button id="btn-pause" class="btn btn-pause" title="Pause (F6)" disabled>
+                        <i data-lucide="pause" class="icon-sm"></i>
+                    </button>
+                    <button id="btn-step" class="btn btn-step" title="Passo (F7)">
+                        <i data-lucide="step-forward" class="icon-sm"></i>
+                    </button>
+                    <button id="btn-reset" class="btn btn-reset" title="Reset (F8)">
+                        <i data-lucide="square" class="icon-sm"></i>
+                    </button>
+                </div>
+                <span id="status-indicator" class="status-indicator">Ready</span>
+            </div>
+        </nav>
+        
+        <!-- Hidden file inputs -->
+        <input type="file" id="file-input" accept=".txt,.npc,.script" hidden>
+        <input type="file" id="folder-input" webkitdirectory directory multiple hidden>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- File Explorer Sidebar -->
+            <aside class="sidebar" id="sidebar" style="display: none;">
+                <div class="sidebar-header">
+                    <span class="sidebar-title"><i data-lucide="folder-tree" class="icon-sm"></i> Files</span>
+                    <div class="sidebar-actions">
+                        <button id="btn-expand-all" class="btn-icon" title="Expandir todos"><i data-lucide="chevrons-down-up" class="icon-xs"></i></button>
+                        <button id="btn-collapse-all" class="btn-icon" title="Colapsar todos"><i data-lucide="chevrons-up-down" class="icon-xs"></i></button>
+                        <button id="btn-close-sidebar" class="btn-icon" title="Fechar Painel (Ctrl+B)"><i data-lucide="panel-left-close" class="icon-xs"></i></button>
+                    </div>
+                </div>
+                <div class="sidebar-search">
+                    <input type="text" id="file-search" placeholder="Buscar arquivo...">
+                </div>
+                <div id="file-tree" class="file-tree"></div>
+            </aside>
+            
+            <!-- Context Menu -->
+            <div id="context-menu" class="context-menu" style="display: none;">
+                <div class="context-menu-item" data-action="reference">
+                    <i data-lucide="book-open" class="icon-sm context-icon"></i> Ver Referência
+                </div>
+                <div class="context-menu-item" data-action="goto-definition">
+                    <i data-lucide="arrow-right-to-line" class="icon-sm context-icon"></i> Ir para Definição
+                    <span class="context-shortcut">Ctrl+Click</span>
+                </div>
+                <div class="context-menu-item" data-action="peek-definition">
+                    <i data-lucide="eye" class="icon-sm context-icon"></i> Espiar Definição
+                    <span class="context-shortcut">Alt+F12</span>
+                </div>
+                <div class="context-menu-item" data-action="find-usages">
+                    <i data-lucide="link" class="icon-sm context-icon"></i> Encontrar Todas as Referências
+                    <span class="context-shortcut">Shift+F12</span>
+                </div>
+                <div class="context-menu-divider"></div>
+                <div class="context-menu-item" data-action="toggle-block-comment">
+                    <i data-lucide="message-square" class="icon-sm context-icon"></i> Alternar Comentário de Bloco
+                    <span class="context-shortcut">Ctrl+Shift+/</span>
+                </div>
+                <div class="context-menu-submenu" data-action="wrap-selection">
+                    <i data-lucide="package" class="icon-sm context-icon"></i> Envolver Seleção
+                    <span class="context-arrow"><i data-lucide="chevron-right" class="icon-xs"></i></span>
+                    <div class="context-submenu">
+                        <div class="context-menu-item" data-action="wrap-if">if { }</div>
+                        <div class="context-menu-item" data-action="wrap-else">else { }</div>
+                        <div class="context-menu-item" data-action="wrap-while">while { }</div>
+                        <div class="context-menu-item" data-action="wrap-for">for { }</div>
+                        <div class="context-menu-item" data-action="wrap-switch">switch { }</div>
+                        <div class="context-menu-item" data-action="wrap-function">function { }</div>
+                    </div>
+                </div>
+                <div class="context-menu-divider"></div>
+                <div class="context-menu-item" data-action="colorize-text" id="context-colorize" style="display: none;">
+                    <i data-lucide="palette" class="icon-sm context-icon"></i> Colorir Texto
+                </div>
+                <div class="context-menu-item" data-action="format-code">
+                    <i data-lucide="wand-2" class="icon-sm context-icon"></i> Formatar Código
+                    <span class="context-shortcut">Ctrl+Shift+F</span>
+                </div>
+                <div class="context-menu-divider"></div>
+                <div class="context-menu-item" data-action="copy">
+                    <i data-lucide="copy" class="icon-sm context-icon"></i> Copiar
+                    <span class="context-shortcut">Ctrl+C</span>
+                </div>
+                <div class="context-menu-item" data-action="cut">
+                    <i data-lucide="scissors" class="icon-sm context-icon"></i> Recortar
+                    <span class="context-shortcut">Ctrl+X</span>
+                </div>
+                <div class="context-menu-item" data-action="paste">
+                    <i data-lucide="clipboard-paste" class="icon-sm context-icon"></i> Colar
+                    <span class="context-shortcut">Ctrl+V</span>
+                </div>
+            </div>
+            
+            <!-- Sidebar Resize Handle -->
+            <div class="sidebar-resize-handle" id="sidebar-resize-handle" style="display: none;"></div>
+
+            <!-- Left Panel - Code Editor -->
+            <section class="panel panel-editor">
+                <!-- Editor Tabs -->
+                <div class="editor-tabs" id="editor-tabs">
+                    <div class="tabs-container" id="tabs-container">
+                        <div class="tab active" data-tab="0">
+                            <span class="tab-name">novo_script.txt</span>
+                            <span class="tab-close" title="Fechar">×</span>
+                        </div>
+                    </div>
+                    <button id="btn-new-tab" class="btn-icon" title="Nova aba"><i data-lucide="plus" class="icon-sm"></i></button>
+                </div>
+                <div class="breadcrumbs" id="breadcrumbs">
+                    <span class="breadcrumb-item" id="breadcrumb-folder"><i data-lucide="folder" class="icon-xs"></i></span>
+                    <span class="breadcrumb-separator"><i data-lucide="chevron-right" class="icon-xs"></i></span>
+                    <span class="breadcrumb-item active" id="breadcrumb-file">novo_script.txt</span>
+                    <span class="breadcrumb-separator"><i data-lucide="chevron-right" class="icon-xs"></i></span>
+                    <span class="breadcrumb-item" id="breadcrumb-position">Ln 1, Col 1</span>
+                </div>
+                <!-- Welcome Screen (shown when no tabs) -->
+                <div id="welcome-screen" class="welcome-screen" style="display: none;">
+                    <div class="welcome-content">
+                        <div class="welcome-logo">
+                            <i data-lucide="swords" class="welcome-icon"></i>
+                        </div>
+                        <h1 class="welcome-title">rAthena Script Toolkit</h1>
+                        <p class="welcome-subtitle">Editor and simulator of scripts for rAthena</p>
+                        
+                        <div class="welcome-actions">
+                            <button class="welcome-btn" id="welcome-new-file">
+                                <i data-lucide="file-plus" class="icon-md"></i>
+                                <span>New File</span>
+                                <kbd>Ctrl+N</kbd>
+                            </button>
+                            <button class="welcome-btn" id="welcome-open-file">
+                                <i data-lucide="folder-open" class="icon-md"></i>
+                                <span>Open File</span>
+                                <kbd>Ctrl+O</kbd>
+                            </button>
+                            <button class="welcome-btn" id="welcome-open-folder">
+                                <i data-lucide="folder-tree" class="icon-md"></i>
+                                <span>Open Folder</span>
+                                <kbd>Ctrl+K O</kbd>
+                            </button>
+                        </div>
+                        
+                        <div class="welcome-recent" id="welcome-recent" style="display: none;">
+                            <h3>Recent</h3>
+                            <div id="recent-files-list" class="recent-files-list"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Editor Area -->
+                <div class="editor-wrapper" id="editor-wrapper">
+                <div id="editor-container" class="editor-container">
+                    <textarea id="code-editor"></textarea>
+                    </div>
+                    <div id="code-minimap" class="code-minimap">
+                        <canvas id="minimap-canvas"></canvas>
+                        <div id="minimap-viewport" class="minimap-viewport"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel Resize Handle -->
+            <div class="output-resize-handle" id="output-resize-handle"></div>
+
+            <!-- Right Panel - Output & Variables -->
+            <section class="panel panel-output">
+                <!-- Expanded panels container -->
+                <div class="panels-expanded" id="panels-expanded">
+                <!-- NPC Dialog Simulator -->
+                <div class="output-section dialog-section" id="dialog-section">
+                        <div class="panel-header collapsible" data-target="dialog-content-wrapper" data-section="dialog-section">
+                            <span class="collapse-icon"><i data-lucide="chevron-down" class="icon-xs"></i></span>
+                            <span class="panel-title"><i data-lucide="message-square" class="icon-sm"></i> NPC Dialogue</span>
+                            <button id="btn-clear-dialog" class="btn-icon" title="Clear"><i data-lucide="x" class="icon-xs"></i></button>
+                    </div>
+                        <div id="dialog-content-wrapper" class="panel-content">
+                    <div class="dialog-container">
+                        <div id="npc-dialog" class="npc-dialog">
+                            <div id="dialog-content" class="dialog-content">
+                                <p class="dialog-placeholder">Execute um script para ver o diálogo aqui...</p>
+                            </div>
+                            <div id="dialog-buttons" class="dialog-buttons"></div>
+                            <div id="dialog-menu" class="dialog-menu"></div>
+                            <div id="dialog-input" class="dialog-input" style="display: none;">
+                                <input type="text" id="input-field" placeholder="Digite um valor...">
+                                <button id="input-submit" class="btn btn-small">OK</button>
+                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                    <!-- Variables Panel -->
+                    <div class="output-section variables-section" id="variables-section">
+                        <div class="section-resize-handle" data-resize="variables-section"></div>
+                        <div class="panel-header collapsible" data-target="variables-content" data-section="variables-section">
+                            <span class="collapse-icon"><i data-lucide="chevron-down" class="icon-xs"></i></span>
+                            <span class="panel-title"><i data-lucide="variable" class="icon-sm"></i> Variables</span>
+                        <div class="var-controls">
+                                <button id="btn-add-var" class="btn-icon" title="Adicionar variável"><i data-lucide="plus" class="icon-xs"></i></button>
+                            <select id="var-scope-filter">
+                                <option value="all">Todas</option>
+                                <option value="scope">Escopo (.@)</option>
+                                <option value="npc">NPC (.)</option>
+                                <option value="temp">Temp (@)</option>
+                                <option value="perm">Permanentes</option>
+                                <option value="global">Global ($)</option>
+                            </select>
+                        </div>
+                    </div>
+                        <div id="variables-content" class="panel-content">
+                    <!-- Add Variable Form -->
+                    <div id="add-var-form" class="add-var-form" style="display: none;">
+                        <input type="text" id="var-name-input" placeholder="Nome (ex: .@minhavar)" class="var-input">
+                        <input type="text" id="var-value-input" placeholder="Valor" class="var-input">
+                        <button id="btn-set-var" class="btn-small btn-success">Definir</button>
+                        <button id="btn-cancel-var" class="btn-small">✕</button>
+                    </div>
+                    <div id="variables-container" class="variables-container">
+                        <div class="variables-placeholder">Nenhuma variável definida</div>
+                            </div>
+                    </div>
+                </div>
+
+                    <!-- File Structure Panel -->
+                    <div class="output-section structure-section" id="structure-section">
+                        <div class="section-resize-handle" data-resize="structure-section"></div>
+                        <div class="panel-header collapsible" data-target="structure-content" data-section="structure-section">
+                            <span class="collapse-icon"><i data-lucide="chevron-down" class="icon-xs"></i></span>
+                            <span class="panel-title"><i data-lucide="list-tree" class="icon-sm"></i> File Structure</span>
+                            <button id="btn-refresh-structure" class="btn-icon" title="Atualizar"><i data-lucide="refresh-cw" class="icon-xs"></i></button>
+                        </div>
+                        <div id="structure-content" class="panel-content">
+                            <div id="structure-tree" class="structure-tree">
+                                <div class="structure-placeholder">Carregue um arquivo para ver a estrutura...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Execution Log -->
+                    <div class="output-section log-section" id="log-section">
+                        <div class="section-resize-handle" data-resize="log-section"></div>
+                        <div class="panel-header collapsible" data-target="log-content" data-section="log-section">
+                            <span class="collapse-icon"><i data-lucide="chevron-down" class="icon-xs"></i></span>
+                            <span class="panel-title" id="execution-log-title"><i data-lucide="scroll-text" class="icon-sm"></i> Execution Log</span>
+                            <button id="btn-clear-log" class="btn-icon" title="Clear"><i data-lucide="x" class="icon-xs"></i></button>
+                        </div>
+                        <div id="log-content" class="panel-content">
+                    <div id="execution-log" class="execution-log">
+                        <div class="log-placeholder">Execution log will appear here...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Collapsed panels dock (at bottom) -->
+                <div class="panels-collapsed-dock" id="panels-collapsed-dock"></div>
+            </section>
+        </main>
+
+        <!-- Bottom Panel - Errors (with integrated resize handle) -->
+        <footer class="errors-panel collapsed" id="errors-panel">
+            <!-- Vertical Resize Handle for Errors Panel -->
+            <div class="resize-handle-vertical" id="resize-handle-vertical"></div>
+            <div class="panel-header">
+                <span class="panel-title" id="problems-panel-title">
+                    <i data-lucide="alert-triangle" class="icon-sm"></i> Problems
+                    <span id="error-count" class="error-count">0</span>
+                </span>
+                <button id="btn-toggle-errors" class="btn-icon" title="Minimize/Expand"><i data-lucide="chevron-right" class="icon-xs"></i></button>
+            </div>
+            <div id="errors-container" class="errors-container" style="display: none;">
+                <div class="errors-placeholder">Nenhum problema encontrado</div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Commands Modal -->
+    <div id="commands-modal" class="modal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2><span id="commands-title-text">Comandos Reconhecidos</span> <span id="commands-count"></span></h2>
+                <button id="btn-close-modal" class="btn-small">✕</button>
+            </div>
+            <div class="modal-search">
+                <input type="text" id="commands-search" placeholder="Buscar comando..." class="search-input">
+                <div id="commands-count-pill" class="commands-count-pill"></div>
+            </div>
+            <div class="modal-body commands-modal-body">
+                <div class="commands-list-panel">
+                    <div id="commands-list">
+                        <!-- Commands will be populated by JavaScript -->
+                    </div>
+                </div>
+                <div class="commands-doc-panel" id="command-doc-panel">
+                    <div class="commands-doc-header">
+                        <span id="command-doc-title">Selecione um comando</span>
+                    </div>
+                    <pre id="command-doc-content" class="commands-doc-content">Selecione um comando para ver a documentação completa.</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NPC Selector Modal -->
+    <div id="npc-selector-modal" class="modal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>🎭 Selecionar NPC</h2>
+                <button id="btn-close-npc-modal" class="btn-small">✕</button>
+            </div>
+            <div class="modal-body" id="npc-list">
+                <!-- NPCs will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Shop Viewer Modal -->
+    <div id="shop-modal" class="modal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🛒 <span id="shop-name">Shop</span></h2>
+                <button id="btn-close-shop-modal" class="btn-small">✕</button>
+            </div>
+            <div class="modal-body" id="shop-items-list">
+                <!-- Shop items will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Flow Analysis Modal -->
+    <div id="flow-modal" class="modal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>📊 Análise de Fluxo</h2>
+                <button id="btn-close-flow-modal" class="btn-small">✕</button>
+            </div>
+            <div class="modal-body" id="flow-content">
+                <div class="flow-container">
+                    <div class="flow-sidebar">
+                        <h3>📍 Labels</h3>
+                        <div id="flow-labels-list" class="flow-list"></div>
+                        <h3>📞 Subrotinas</h3>
+                        <div id="flow-subs-list" class="flow-list"></div>
+                        <h3>🔗 Chamadas</h3>
+                        <div id="flow-calls-list" class="flow-list"></div>
+                    </div>
+                    <div class="flow-diagram" id="flow-diagram">
+                        <canvas id="flow-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Translation Wizard Modal -->
+    <div id="translation-modal" class="modal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>🌐 Wizard de Tradução</h2>
+                <button id="btn-close-translation-modal" class="btn-small">✕</button>
+            </div>
+            <div class="modal-body" id="translation-content">
+                <div class="translation-info">
+                    <p>Este wizard ajuda a traduzir os textos de diálogo do NPC. Selecione os textos que deseja traduzir:</p>
+                </div>
+                <div class="translation-controls">
+                    <label>Idioma de destino:
+                        <select id="translation-target-lang">
+                            <option value="pt-BR">Português (Brasil)</option>
+                            <option value="en">English</option>
+                            <option value="es">Español</option>
+                        </select>
+                    </label>
+                    <button id="btn-extract-texts" class="btn btn-primary"><i data-lucide="file-text" class="icon-sm"></i> Extrair Textos</button>
+                    <button id="btn-apply-translations" class="btn btn-success" disabled><i data-lucide="check" class="icon-sm"></i> Aplicar Traduções</button>
+                </div>
+                <div class="translation-table-container">
+                    <table class="translation-table">
+                        <thead>
+                            <tr>
+                                <th>Linha</th>
+                                <th>Texto Original</th>
+                                <th>Tradução</th>
+                            </tr>
+                        </thead>
+                        <tbody id="translation-rows">
+                            <tr class="placeholder-row">
+                                <td colspan="3">Clique em "Extrair Textos" para começar</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Player Config Modal -->
+    <div id="player-modal" class="modal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🎮 Configurar Player</h2>
+                <button id="btn-close-player-modal" class="btn-small">✕</button>
+            </div>
+            <div class="modal-body" id="player-config">
+                <div class="config-section">
+                    <h3>👤 Informações Básicas</h3>
+                    <div class="config-grid">
+                        <label>Nome: <input type="text" id="player-name" value="Player"></label>
+                        <label>Base Level: <input type="number" id="player-base-lv" value="99" min="1" max="255"></label>
+                        <label>Job Level: <input type="number" id="player-job-lv" value="50" min="1" max="120"></label>
+                        <label>Zeny: <input type="number" id="player-zeny" value="100000" min="0"></label>
+                    </div>
+                </div>
+                <div class="config-section">
+                    <h3>❤️ Status</h3>
+                    <div class="config-grid">
+                        <label>HP: <input type="number" id="player-hp" value="5000" min="0"></label>
+                        <label>Max HP: <input type="number" id="player-max-hp" value="5000" min="1"></label>
+                        <label>SP: <input type="number" id="player-sp" value="500" min="0"></label>
+                        <label>Max SP: <input type="number" id="player-max-sp" value="500" min="1"></label>
+                    </div>
+                </div>
+                <div class="config-section">
+                    <h3>🎒 Inventário</h3>
+                    <div class="inventory-list" id="player-inventory">
+                        <div class="inventory-item-add">
+                            <input type="number" id="inv-item-id" placeholder="Item ID">
+                            <input type="number" id="inv-item-qty" placeholder="Qtd" value="1">
+                            <button id="btn-add-inv-item" class="btn-small">➕</button>
+                        </div>
+                        <div id="inventory-items"></div>
+                    </div>
+                </div>
+                <div class="config-actions">
+                    <button id="btn-apply-player-config" class="btn btn-success">Aplicar</button>
+                    <button id="btn-reset-player-config" class="btn">Resetar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-medium">
+            <div class="modal-header">
+                <h2><i data-lucide="settings" class="icon-sm"></i> Editor Settings</h2>
+                <button id="btn-close-settings" class="modal-close-btn" aria-label="Close">
+                    <i data-lucide="x" class="icon-sm"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-container">
+                    <!-- Editor Settings -->
+                    <div class="settings-section">
+                        <h3><i data-lucide="code" class="icon-sm"></i> Editor</h3>
+                        
+                        <div class="setting-item">
+                            <label for="setting-font-size">Font Size (px)</label>
+                            <input type="number" id="setting-font-size" class="form-input" min="8" max="32" value="14" step="1">
+                            <p class="setting-description">Recommended: 12-18px</p>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-checkbox">
+                                <input type="checkbox" id="setting-line-numbers" checked>
+                                <span>Show line numbers</span>
+                            </label>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-checkbox">
+                                <input type="checkbox" id="setting-line-wrapping">
+                                <span>Word wrap</span>
+                            </label>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-checkbox">
+                                <input type="checkbox" id="setting-auto-close-brackets" checked>
+                                <span>Auto close brackets</span>
+                            </label>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label for="setting-line-height">Line Height</label>
+                            <input type="number" id="setting-line-height" class="form-input" min="1.0" max="2.5" value="1.6" step="0.1">
+                            <p class="setting-description">Line spacing (1.0 = compact, 2.0 = spacious)</p>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-checkbox">
+                                <input type="checkbox" id="setting-highlight-active-line" checked>
+                                <span>Highlight active line</span>
+                            </label>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-checkbox">
+                                <input type="checkbox" id="setting-match-brackets" checked>
+                                <span>Highlight matching brackets</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Snippets Settings -->
+                    <div class="settings-section">
+                        <h3><i data-lucide="zap" class="icon-sm"></i> Snippets</h3>
+                        
+                        <div class="setting-item">
+                            <label class="setting-checkbox">
+                                <input type="checkbox" id="setting-show-inline-docs" checked>
+                                <span>Mostrar documentação inline ao inserir snippet</span>
+                            </label>
+                            <p class="setting-description">Exibe uma caixa com descrição, sintaxe e exemplo do comando abaixo do snippet inserido.</p>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label for="setting-doc-timeout">Tempo de exibição da documentação</label>
+                            <select id="setting-doc-timeout" class="form-input">
+                                <option value="5000">5 segundos</option>
+                                <option value="8000" selected>8 segundos</option>
+                                <option value="10000">10 segundos</option>
+                                <option value="15000">15 segundos</option>
+                                <option value="0">Não fechar automaticamente</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- IntelliSense Settings -->
+                    <div class="settings-section">
+                        <h3><i data-lucide="lightbulb" class="icon-sm"></i> IntelliSense</h3>
+                        
+                        <div class="setting-item">
+                            <label class="setting-checkbox">
+                                <input type="checkbox" id="setting-auto-complete" checked>
+                                <span>Ativar autocomplete</span>
+                            </label>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-checkbox">
+                                <input type="checkbox" id="setting-parameter-hints" checked>
+                                <span>Mostrar dicas de parâmetros</span>
+                            </label>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label for="setting-autocomplete-delay">Delay do Autocomplete (ms)</label>
+                            <input type="number" id="setting-autocomplete-delay" class="form-input" min="0" max="1000" value="300" step="50">
+                            <p class="setting-description">Tempo de espera antes de mostrar sugestões</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Linter Settings -->
+                    <div class="settings-section">
+                        <h3><i data-lucide="alert-circle" class="icon-sm"></i> Validação</h3>
+                        
+                        <div class="setting-item">
+                            <label class="setting-checkbox">
+                                <input type="checkbox" id="setting-enable-linter" checked>
+                                <span>Ativar validação de código</span>
+                            </label>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-checkbox">
+                                <input type="checkbox" id="setting-lint-on-type" checked>
+                                <span>Validar enquanto digita</span>
+                            </label>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-checkbox">
+                                <input type="checkbox" id="setting-lint-unused-vars" checked>
+                                <span>Detectar variáveis não usadas</span>
+                            </label>
+                            <p class="setting-description">Avisa quando variáveis locais (.@) ou temporárias (@) são definidas mas nunca utilizadas</p>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="setting-checkbox">
+                                <input type="checkbox" id="setting-lint-undefined-vars" checked>
+                                <span>Detectar variáveis não definidas</span>
+                            </label>
+                            <p class="setting-description">Avisa quando variáveis de escopo (.@) são usadas antes de serem definidas</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Appearance Settings -->
+                    <div class="settings-section">
+                        <h3><i data-lucide="palette" class="icon-sm"></i> Aparência</h3>
+                        
+                        <div class="setting-item">
+                            <label for="setting-language">Idioma / Language</label>
+                            <select id="setting-language" class="form-input">
+                                <option value="en" selected>English</option>
+                                <option value="pt">Português</option>
+                            </select>
+                            <p class="setting-description">Interface language / Idioma da interface</p>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label for="setting-theme">Tema</label>
+                            <select id="setting-theme" class="form-input">
+                                <option value="dark" selected>Escuro</option>
+                                <option value="light">Claro</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-reset-settings" class="btn btn-secondary">
+                    <i data-lucide="rotate-ccw" class="icon-sm"></i>
+                    Reset Defaults
+                </button>
+                <button id="btn-save-settings" class="btn btn-primary">
+                    <i data-lucide="check" class="icon-sm"></i>
+                    Save
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Snippet Editor Modal -->
+    <div id="snippet-editor-modal" class="modal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2><i data-lucide="zap" class="icon-sm"></i> Editor de Snippets</h2>
+                <button id="btn-close-snippet-editor" class="modal-close-btn" aria-label="Fechar">
+                    <i data-lucide="x" class="icon-sm"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="snippet-editor-container">
+                    <!-- Sidebar with snippet list -->
+                    <div class="snippet-list-panel">
+                        <div class="snippet-list-header">
+                            <input type="text" id="snippet-search" placeholder="Search snippet..." class="snippet-search-input">
+                            <div class="snippet-actions">
+                                <button id="btn-new-snippet" class="btn btn-success btn-small"><i data-lucide="plus" class="icon-sm"></i> <span>New</span></button>
+                                <button id="btn-export-snippets" class="btn btn-secondary btn-small"><i data-lucide="download" class="icon-sm"></i> <span>Export</span></button>
+                                <button id="btn-import-snippets" class="btn btn-secondary btn-small"><i data-lucide="upload" class="icon-sm"></i> <span>Import</span></button>
+                                <input type="file" id="snippet-import-file" accept=".json" style="display: none;">
+                            </div>
+                        </div>
+                        <div class="snippet-counter">
+                            <i data-lucide="layers" class="icon-sm"></i>
+                            <span id="snippet-count">0</span> <span id="snippet-count-label">snippets</span>
+                        </div>
+                        <div class="snippet-categories-header">
+                            <button id="toggle-categories" class="btn-collapse">
+                                <i data-lucide="chevron-down" class="icon-sm"></i>
+                                <span>Filter by Category</span>
+                            </button>
+                        </div>
+                        <div class="snippet-categories collapsed">
+                            <button class="snippet-category-btn active" data-category="all">All</button>
+                            <button class="snippet-category-btn" data-category="Achievement">Achievement</button>
+                            <button class="snippet-category-btn" data-category="Admin">Admin</button>
+                            <button class="snippet-category-btn" data-category="Advanced">Advanced</button>
+                            <button class="snippet-category-btn" data-category="Announce">Announce</button>
+                            <button class="snippet-category-btn" data-category="Arena">Arena</button>
+                            <button class="snippet-category-btn" data-category="Attendance">Attendance</button>
+                            <button class="snippet-category-btn" data-category="Bank">Bank</button>
+                            <button class="snippet-category-btn" data-category="Battleground">Battleground</button>
+                            <button class="snippet-category-btn" data-category="Bonus">Bonus</button>
+                            <button class="snippet-category-btn" data-category="Casino">Casino</button>
+                            <button class="snippet-category-btn" data-category="Channel">Channel</button>
+                            <button class="snippet-category-btn" data-category="Clan">Clan</button>
+                            <button class="snippet-category-btn" data-category="Control Flow">Control Flow</button>
+                            <button class="snippet-category-btn" data-category="Conversion">Conversion</button>
+                            <button class="snippet-category-btn" data-category="Database">Database</button>
+                            <button class="snippet-category-btn" data-category="Debug">Debug</button>
+                            <button class="snippet-category-btn" data-category="Dialog">Dialog</button>
+                            <button class="snippet-category-btn" data-category="Diálogo">Dialogue</button>
+                            <button class="snippet-category-btn" data-category="Economy">Economy</button>
+                            <button class="snippet-category-btn" data-category="Effect">Effect</button>
+                            <button class="snippet-category-btn" data-category="Effects">Effects</button>
+                            <button class="snippet-category-btn" data-category="Elemental">Elemental</button>
+                            <button class="snippet-category-btn" data-category="Equipamento">Equipment</button>
+                            <button class="snippet-category-btn" data-category="Events">Events</button>
+                            <button class="snippet-category-btn" data-category="Functions">Functions</button>
+                            <button class="snippet-category-btn" data-category="Guild">Guild</button>
+                            <button class="snippet-category-btn" data-category="Homunculus">Homunculus</button>
+                            <button class="snippet-category-btn" data-category="Info">Info</button>
+                            <button class="snippet-category-btn" data-category="Input">Input</button>
+                            <button class="snippet-category-btn" data-category="Instance">Instance</button>
+                            <button class="snippet-category-btn" data-category="Item">Item</button>
+                            <button class="snippet-category-btn" data-category="Items">Items</button>
+                            <button class="snippet-category-btn" data-category="Magic">Magic</button>
+                            <button class="snippet-category-btn" data-category="Mail">Mail</button>
+                            <button class="snippet-category-btn" data-category="Map">Map</button>
+                            <button class="snippet-category-btn" data-category="Math">Math</button>
+                            <button class="snippet-category-btn" data-category="Menu">Menu</button>
+                            <button class="snippet-category-btn" data-category="Mercenary">Mercenary</button>
+                            <button class="snippet-category-btn" data-category="Monster">Monster</button>
+                            <button class="snippet-category-btn" data-category="Monsters">Monsters</button>
+                            <button class="snippet-category-btn" data-category="NPC">NPC</button>
+                            <button class="snippet-category-btn" data-category="Navigation">Navigation</button>
+                            <button class="snippet-category-btn" data-category="Outros">Other</button>
+                            <button class="snippet-category-btn" data-category="Party">Party</button>
+                            <button class="snippet-category-btn" data-category="Permission">Permission</button>
+                            <button class="snippet-category-btn" data-category="Pet">Pet</button>
+                            <button class="snippet-category-btn" data-category="Player">Player</button>
+                            <button class="snippet-category-btn" data-category="Quest">Quest</button>
+                            <button class="snippet-category-btn" data-category="Reputation">Reputation</button>
+                            <button class="snippet-category-btn" data-category="Security">Security</button>
+                            <button class="snippet-category-btn" data-category="Shop">Shop</button>
+                            <button class="snippet-category-btn" data-category="Skill">Skill</button>
+                            <button class="snippet-category-btn" data-category="Skills">Skills</button>
+                            <button class="snippet-category-btn" data-category="Status">Status</button>
+                            <button class="snippet-category-btn" data-category="Storage">Storage</button>
+                            <button class="snippet-category-btn" data-category="String">String</button>
+                            <button class="snippet-category-btn" data-category="Structure">Structure</button>
+                            <button class="snippet-category-btn" data-category="System">System</button>
+                            <button class="snippet-category-btn" data-category="Time">Time</button>
+                            <button class="snippet-category-btn" data-category="Timers">Timers</button>
+                            <button class="snippet-category-btn" data-category="Transform">Transform</button>
+                            <button class="snippet-category-btn" data-category="Unit">Unit</button>
+                            <button class="snippet-category-btn" data-category="Utility">Utility</button>
+                            <button class="snippet-category-btn" data-category="VIP">VIP</button>
+                            <button class="snippet-category-btn" data-category="Variables">Variables</button>
+                            <button class="snippet-category-btn" data-category="Visual">Visual</button>
+                            <button class="snippet-category-btn" data-category="Waitingroom">Waiting Room</button>
+                            <button class="snippet-category-btn" data-category="Warp">Warp</button>
+                            <button class="snippet-category-btn" data-category="WoE">WoE</button>
+                        </div>
+                        <div id="snippet-list" class="snippet-list">
+                            <!-- Snippets will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Editor panel -->
+                    <div class="snippet-editor-panel">
+                        <div class="snippet-editor-form" id="snippet-form">
+                            <div class="form-group">
+                                <label for="snippet-trigger">Trigger (palavra-chave)</label>
+                                <input type="text" id="snippet-trigger" placeholder="Ex: mes, if, for" class="form-input">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="snippet-label">Label (nome exibido)</label>
+                                <input type="text" id="snippet-label" placeholder="Ex: mes - Message" class="form-input">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="snippet-category">Categoria</label>
+                                <select id="snippet-category" class="form-input">
+                                    <option value="Diálogo">Dialogue</option>
+                                    <option value="Control Flow">Control Flow</option>
+                                    <option value="Variables">Variables</option>
+                                    <option value="Functions">Functions</option>
+                                    <option value="NPC">NPC</option>
+                                    <option value="Player">Player</option>
+                                    <option value="Items">Items</option>
+                                    <option value="Quest">Quest</option>
+                                    <option value="Skills">Skills</option>
+                                    <option value="Effects">Effects</option>
+                                    <option value="Monsters">Monsters</option>
+                                    <option value="Timers">Timers</option>
+                                    <option value="Announce">Announce</option>
+                                    <option value="Events">Events</option>
+                                    <option value="Custom">Custom</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="snippet-priority">Prioridade (0-100)</label>
+                                <input type="number" id="snippet-priority" value="90" min="0" max="100" class="form-input">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="snippet-description">Descrição</label>
+                                <textarea id="snippet-description" placeholder="Descrição do snippet" class="form-textarea" rows="2"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="snippet-template">Template</label>
+                                <div class="snippet-template-help">
+                                    <small>Use ${1:placeholder} para tab stops. Ex: mes "${1:message}";</small>
+                                </div>
+                                <textarea id="snippet-template" placeholder='Ex: mes "${1:message}";' class="form-textarea snippet-template-input" rows="8"></textarea>
+                            </div>
+                            
+                            <div class="snippet-preview">
+                                <label>Preview</label>
+                                <pre id="snippet-preview-content" class="snippet-preview-box"></pre>
+                            </div>
+                            
+                            <div class="snippet-editor-actions">
+                                <button id="btn-save-snippet" class="btn btn-success"><i data-lucide="save" class="icon-sm"></i> Salvar</button>
+                                <button id="btn-delete-snippet" class="btn btn-danger" style="display: none;"><i data-lucide="trash-2" class="icon-sm"></i> Deletar</button>
+                                <button id="btn-cancel-snippet" class="btn"><i data-lucide="x" class="icon-sm"></i> Cancelar</button>
+                                <button id="btn-test-snippet" class="btn"><i data-lucide="flask-conical" class="icon-sm"></i> Testar</button>
+                            </div>
+                        </div>
+                        
+                        <div class="snippet-editor-empty" id="snippet-empty-state">
+                            <div class="empty-state-icon"><i data-lucide="zap" style="width: 64px; height: 64px; stroke-width: 1.5;"></i></div>
+                            <h3>No snippet selected</h3>
+                            <p>Select a snippet from the list or create a new one</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SweetAlert2 for beautiful alerts -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- Tippy.js for tooltips -->
+    <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <script src="https://unpkg.com/tippy.js@6"></script>
+    <link rel="stylesheet" href="https://unpkg.com/tippy.js@6/animations/shift-away.css">
+
+    <!-- CodeMirror 5 Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/addon/selection/active-line.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/addon/edit/matchbrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/addon/edit/closebrackets.min.js"></script>
+    <!-- Code Folding -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/addon/fold/foldcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/addon/fold/foldgutter.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/addon/fold/brace-fold.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/addon/fold/indent-fold.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/addon/fold/foldgutter.min.css">
+    <!-- Autocomplete -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/addon/hint/show-hint.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/addon/hint/show-hint.min.css">
+    <!-- Search -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/addon/search/searchcursor.min.js"></script>
+    
+    <!-- Application Scripts -->
+    <script src="js/i18n.js"></script>
+    <script src="js/lexer.js"></script>
+    <script src="js/parser.js"></script>
+    <script src="js/commands.js"></script>
+    <script src="js/intellisense-data.js"></script>
+    <script src="js/linter.js"></script>
+    <script src="js/interpreter.js"></script>
+    <script src="js/snippets.js"></script>
+    <script src="js/main.js"></script>
+    
+    <!-- Initialize Lucide Icons -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
