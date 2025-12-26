@@ -64,6 +64,7 @@ class Interpreter {
         this.pendingInput = null;
         this.menuResult = null;
         this.stepMode = false;
+        this.pendingSwitch = null;
         
         // Simulated player data
         this.playerData = {
@@ -255,9 +256,21 @@ class Interpreter {
         if (this.state === ExecutionState.WAITING_MENU) {
             this.menuResult = index;
             this.setVariable('@menu', index);
-            this.state = this.stepMode ? ExecutionState.PAUSED : ExecutionState.RUNNING;
-            if (!this.stepMode) {
-                this.runStep();
+            
+            // Se há um switch pendente, re-executá-lo com o valor correto
+            if (this.pendingSwitch) {
+                const stmt = this.pendingSwitch;
+                this.pendingSwitch = null;
+                this.state = this.stepMode ? ExecutionState.PAUSED : ExecutionState.RUNNING;
+                this.executeSwitchStatement(stmt);
+                if (!this.stepMode && this.state === ExecutionState.RUNNING) {
+                    this.runStep();
+                }
+            } else {
+                this.state = this.stepMode ? ExecutionState.PAUSED : ExecutionState.RUNNING;
+                if (!this.stepMode) {
+                    this.runStep();
+                }
             }
         }
     }
@@ -766,6 +779,14 @@ class Interpreter {
             // Menu commands
             case 'select':
             case 'prompt':
+                // Se já temos um resultado do menu, retorná-lo
+                if (this.menuResult !== null) {
+                    const result = this.menuResult;
+                    this.menuResult = null; // Resetar para próxima vez
+                    return result;
+                }
+                
+                // Caso contrário, mostrar o menu e aguardar
                 const options = [];
                 for (const arg of args) {
                     const parts = String(arg).split(':');
@@ -773,7 +794,7 @@ class Interpreter {
                 }
                 this.state = ExecutionState.WAITING_MENU;
                 this.callbacks.onMenu(options);
-                return this.menuResult || 1;
+                return null; // Retornar null para indicar que está aguardando
             
             case 'menu':
                 const menuOpts = [];
@@ -1121,6 +1142,13 @@ class Interpreter {
     
     executeSwitchStatement(stmt) {
         const value = this.executeExpression(stmt.discriminant);
+        
+        // Se estamos aguardando menu, salvar o switch para re-executar depois
+        if (this.state === ExecutionState.WAITING_MENU && this.menuResult === null) {
+            this.pendingSwitch = stmt;
+            return;
+        }
+        
         this.setVariable('@menu', value);
         
         let matchedIndex = -1;

@@ -186,6 +186,7 @@ const translations = {
 		'dialog.save': 'Save',
 		'dialog.dontSave': "Don't Save",
 		'dialog.close': 'Close',
+		'dialog.next': 'Next',
 		
 		// Settings
 		'settings.title': 'Settings',
@@ -231,6 +232,32 @@ const translations = {
 		'settings.matchBrackets': 'Highlight matching brackets',
 		'settings.lintOnType': 'Lint on Type',
 		'settings.lintOnType.desc': 'Lint code while typing',
+		
+		'settings.snippets': 'Snippets',
+		'settings.showInlineDocs': 'Show inline documentation when inserting snippet',
+		'settings.showInlineDocs.desc': 'Displays a box with description, syntax and example of the command below the inserted snippet.',
+		'settings.docTimeout': 'Documentation display time',
+		'settings.docTimeout.5s': '5 seconds',
+		'settings.docTimeout.8s': '8 seconds',
+		'settings.docTimeout.10s': '10 seconds',
+		'settings.docTimeout.15s': '15 seconds',
+		'settings.docTimeout.never': 'Do not close automatically',
+		
+		'settings.intellisense': 'IntelliSense',
+		'settings.enableAutocomplete': 'Enable autocomplete',
+		'settings.showParameterHints': 'Show parameter hints',
+		'settings.autocompleteDelay': 'Autocomplete Delay (ms)',
+		'settings.autocompleteDelay.desc': 'Wait time before showing suggestions',
+		
+		'settings.validation': 'Validation',
+		'settings.enableLinter': 'Enable code validation',
+		'settings.lintWhileTyping': 'Validate while typing',
+		'settings.detectUnusedVars': 'Detect unused variables',
+		'settings.detectUnusedVars.desc': 'Warns when local (.@) or temporary (@) variables are defined but never used',
+		'settings.detectUndefinedVars': 'Detect undefined variables',
+		'settings.detectUndefinedVars.desc': 'Warns when scope variables (.@) are used before being defined',
+		
+		'settings.appearance': 'Appearance',
 		
 		'settings.save': 'Save Settings',
 		'settings.reset': 'Reset to Defaults',
@@ -329,6 +356,23 @@ const translations = {
 		'shortcuts.action': 'Action',
 		'shortcuts.shortcut': 'Shortcut',
 		'shortcuts.customize': 'Customize',
+		'shortcuts.saveFile': 'Save file',
+		'shortcuts.openFile': 'Open file',
+		'shortcuts.executeScript': 'Execute script',
+		'shortcuts.pauseExecution': 'Pause execution',
+		'shortcuts.stepExecution': 'Step execution',
+		'shortcuts.resetExecution': 'Reset execution',
+		'shortcuts.formatCode': 'Format code',
+		'shortcuts.blockComment': 'Block comment',
+		'shortcuts.gotoDefinition': 'Go to definition',
+		'shortcuts.peekDefinition': 'Peek definition',
+		'shortcuts.findReferences': 'Find references',
+		'shortcuts.duplicateLine': 'Duplicate line',
+		'shortcuts.deleteLine': 'Delete line',
+		'shortcuts.moveLineUp': 'Move line up',
+		'shortcuts.moveLineDown': 'Move line down',
+		'shortcuts.foldCode': 'Fold code',
+		'shortcuts.autocomplete': 'Autocomplete',
 		
 		// Debug Console
 		'debug.title': 'Debug Console',
@@ -345,6 +389,8 @@ const translations = {
 		
 		// Messages
 		'msg.fileNotSaved': 'File not saved',
+		'msg.fileModified': 'The file <strong>"{fileName}"</strong> has been modified.<br>Do you want to close without saving?',
+		'msg.closeWithoutSaving': 'Yes, close',
 		'msg.saveChanges': 'Do you want to save changes?',
 		'msg.fileExists': 'File already exists. Overwrite?',
 		'msg.deleteFile': 'Are you sure you want to delete this file?',
@@ -358,9 +404,10 @@ const translations = {
 		'msg.processing': 'Processing...',
 		
 		// About
-		'about.title': 'About rAthena Script IDE',
+		'about.title': 'rAthena Script IDE',
+		'about.description': 'IDE for editing and executing rAthena scripts',
 		'about.version': 'Version',
-		'about.description': 'A complete web-based IDE for rAthena script development',
+		'about.developedFor': 'Developed for the rAthena community',
 		'about.author': 'Author',
 		'about.license': 'License',
 		'about.repository': 'Repository',
@@ -735,6 +782,7 @@ const translations = {
 		'dialog.save': 'Salvar',
 		'dialog.dontSave': 'Não Salvar',
 		'dialog.close': 'Fechar',
+		'dialog.next': 'Próximo',
 		
 		// Settings
 		'settings.title': 'Configurações',
@@ -780,6 +828,32 @@ const translations = {
 		'settings.matchBrackets': 'Destacar pares de chaves',
 		'settings.lintOnType': 'Validar ao Digitar',
 		'settings.lintOnType.desc': 'Validar código enquanto digita',
+		
+		'settings.snippets': 'Snippets',
+		'settings.showInlineDocs': 'Mostrar documentação inline ao inserir snippet',
+		'settings.showInlineDocs.desc': 'Exibe uma caixa com descrição, sintaxe e exemplo do comando abaixo do snippet inserido.',
+		'settings.docTimeout': 'Tempo de exibição da documentação',
+		'settings.docTimeout.5s': '5 segundos',
+		'settings.docTimeout.8s': '8 segundos',
+		'settings.docTimeout.10s': '10 segundos',
+		'settings.docTimeout.15s': '15 segundos',
+		'settings.docTimeout.never': 'Não fechar automaticamente',
+		
+		'settings.intellisense': 'IntelliSense',
+		'settings.enableAutocomplete': 'Ativar autocomplete',
+		'settings.showParameterHints': 'Mostrar dicas de parâmetros',
+		'settings.autocompleteDelay': 'Delay do Autocomplete (ms)',
+		'settings.autocompleteDelay.desc': 'Tempo de espera antes de mostrar sugestões',
+		
+		'settings.validation': 'Validação',
+		'settings.enableLinter': 'Ativar validação de código',
+		'settings.lintWhileTyping': 'Validar enquanto digita',
+		'settings.detectUnusedVars': 'Detectar variáveis não usadas',
+		'settings.detectUnusedVars.desc': 'Avisa quando variáveis locais (.@) ou temporárias (@) são definidas mas nunca utilizadas',
+		'settings.detectUndefinedVars': 'Detectar variáveis não definidas',
+		'settings.detectUndefinedVars.desc': 'Avisa quando variáveis de escopo (.@) são usadas antes de serem definidas',
+		
+		'settings.appearance': 'Aparência',
 		
 		'settings.save': 'Salvar Configurações',
 		'settings.reset': 'Restaurar Padrões',
@@ -878,6 +952,23 @@ const translations = {
 		'shortcuts.action': 'Ação',
 		'shortcuts.shortcut': 'Atalho',
 		'shortcuts.customize': 'Personalizar',
+		'shortcuts.saveFile': 'Salvar arquivo',
+		'shortcuts.openFile': 'Abrir arquivo',
+		'shortcuts.executeScript': 'Executar script',
+		'shortcuts.pauseExecution': 'Pausar execução',
+		'shortcuts.stepExecution': 'Executar passo',
+		'shortcuts.resetExecution': 'Resetar execução',
+		'shortcuts.formatCode': 'Formatar código',
+		'shortcuts.blockComment': 'Comentário de bloco',
+		'shortcuts.gotoDefinition': 'Ir para definição',
+		'shortcuts.peekDefinition': 'Espiar definição',
+		'shortcuts.findReferences': 'Encontrar referências',
+		'shortcuts.duplicateLine': 'Duplicar linha',
+		'shortcuts.deleteLine': 'Deletar linha',
+		'shortcuts.moveLineUp': 'Mover linha cima',
+		'shortcuts.moveLineDown': 'Mover linha baixo',
+		'shortcuts.foldCode': 'Dobrar código',
+		'shortcuts.autocomplete': 'Autocomplete',
 		
 		// Debug Console
 		'debug.title': 'Console de Depuração',
@@ -894,6 +985,8 @@ const translations = {
 		
 		// Messages
 		'msg.fileNotSaved': 'Arquivo não salvo',
+		'msg.fileModified': 'O arquivo <strong>"{fileName}"</strong> foi modificado.<br>Deseja fechar sem salvar?',
+		'msg.closeWithoutSaving': 'Sim, fechar',
 		'msg.saveChanges': 'Deseja salvar as alterações?',
 		'msg.fileExists': 'Arquivo já existe. Sobrescrever?',
 		'msg.deleteFile': 'Tem certeza que deseja excluir este arquivo?',
@@ -907,9 +1000,10 @@ const translations = {
 		'msg.processing': 'Processando...',
 		
 		// About
-		'about.title': 'Sobre rAthena Script IDE',
+		'about.title': 'rAthena Script IDE',
+		'about.description': 'IDE para edição e execução de scripts rAthena',
 		'about.version': 'Versão',
-		'about.description': 'Um IDE web completo para desenvolvimento de scripts rAthena',
+		'about.developedFor': 'Desenvolvido para a comunidade rAthena',
 		'about.author': 'Autor',
 		'about.license': 'Licença',
 		'about.repository': 'Repositório',
