@@ -2128,9 +2128,39 @@ class Parser {
             });
         }
         
+        // Handle special case: DOT token (for .@var or .var that got separated)
+        // This shouldn't happen with the lexer, but we handle it defensively
+        if (this.check(TokenType.DOT)) {
+            const dotTok = this.advance();
+            let name = '.';
+            
+            // Check if next is @ followed by identifier (making .@variable)
+            // @ might come as IDENTIFIER token with value starting with @
+            if (this.check(TokenType.IDENTIFIER)) {
+                const idTok = this.advance();
+                // If identifier starts with @, it's part of the variable name
+                if (idTok.value.startsWith('@')) {
+                    name += idTok.value;
+                } else {
+                    name += idTok.value;
+                }
+                return new ASTNode(NodeType.IDENTIFIER, {
+                    name: name,
+                    line: dotTok.line,
+                    column: dotTok.column
+                });
+            }
+            
+            // If not followed by identifier, skip the dot and try parsing the next token
+            // This is more forgiving and allows the parser to continue
+            return this.parsePrimary();
+        }
+        
         // Grouped expression
         if (this.match(TokenType.LPAREN)) {
+            this.skipWhitespace();
             const expr = this.parseExpression();
+            this.skipWhitespace();
             this.expect(TokenType.RPAREN, "Expected ')' after expression");
             return expr;
         }

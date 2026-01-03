@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>rAthena Script Toolkit</title>
@@ -13,15 +12,7 @@
     <!-- Marked.js para renderizar Markdown -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link rel="stylesheet" href="css/styles.css">
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G36CDL7TDT"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-
-        gtag('config', 'G-G36CDL7TDT');
-    </script>
+    <link rel="stylesheet" href="css/learning.css">
 </head>
 <body>
     <div class="app-container">
@@ -270,8 +261,7 @@
                 <div class="menu-item">
                     <span class="menu-title">Help</span>
                     <div class="menu-dropdown">
-                        <!-- Temporariamente oculto - Em desenvolvimento -->
-                        <div class="menu-dropdown-item" id="menu-learning" style="display: none;">
+                        <div class="menu-dropdown-item" id="menu-learning">
                             <i data-lucide="graduation-cap" class="icon-sm"></i>
                             <span>Learning Mode</span>
                             <span class="menu-shortcut">F1</span>
@@ -315,6 +305,14 @@
                     </button>
                 </div>
                 <span id="status-indicator" class="status-indicator">Ready</span>
+                <button id="btn-learning" class="btn btn-success" data-i18n-title="learning.buttonTitle" style="margin-left: 1rem;">
+                    <i data-lucide="graduation-cap"></i>
+                    <span data-i18n="learning.button">Aprender</span>
+                </button>
+                <button id="btn-ai-assistant" class="btn btn-primary" title="AI Assistant (Ctrl+Shift+A)" style="margin-left: 0.5rem;">
+                    <i data-lucide="sparkles"></i>
+                    <span>AI</span>
+                </button>
             </div>
         </nav>
         
@@ -501,7 +499,7 @@
                         <div class="section-resize-handle" data-resize="variables-section"></div>
                         <div class="panel-header collapsible" data-target="variables-content" data-section="variables-section">
                             <span class="collapse-icon"><i data-lucide="chevron-down" class="icon-xs"></i></span>
-                            <span class="panel-title"><i data-lucide="variable" class="icon-sm"></i> Variables</span>
+                            <span class="panel-title"><i data-lucide="variable" class="icon-sm"></i> <span data-i18n="panel.variables">Variables</span></span>
                         <div class="var-controls">
                                 <button id="btn-add-var" class="btn-icon" title="Adicionar variável"><i data-lucide="plus" class="icon-xs"></i></button>
                             <select id="var-scope-filter">
@@ -533,7 +531,7 @@
                         <div class="section-resize-handle" data-resize="structure-section"></div>
                         <div class="panel-header collapsible" data-target="structure-content" data-section="structure-section">
                             <span class="collapse-icon"><i data-lucide="chevron-down" class="icon-xs"></i></span>
-                            <span class="panel-title"><i data-lucide="list-tree" class="icon-sm"></i> File Structure</span>
+                            <span class="panel-title"><i data-lucide="list-tree" class="icon-sm"></i> <span data-i18n="panel.fileStructure">File Structure</span></span>
                             <button id="btn-refresh-structure" class="btn-icon" title="Atualizar"><i data-lucide="refresh-cw" class="icon-xs"></i></button>
                         </div>
                         <div id="structure-content" class="panel-content">
@@ -548,7 +546,7 @@
                         <div class="section-resize-handle" data-resize="log-section"></div>
                         <div class="panel-header collapsible" data-target="log-content" data-section="log-section">
                             <span class="collapse-icon"><i data-lucide="chevron-down" class="icon-xs"></i></span>
-                            <span class="panel-title" id="execution-log-title"><i data-lucide="scroll-text" class="icon-sm"></i> Execution Log</span>
+                            <span class="panel-title" id="execution-log-title"><i data-lucide="scroll-text" class="icon-sm"></i> <span data-i18n="panel.executionLog">Execution Log</span></span>
                             <button id="btn-clear-log" class="btn-icon" title="Clear"><i data-lucide="x" class="icon-xs"></i></button>
                         </div>
                         <div id="log-content" class="panel-content">
@@ -921,16 +919,66 @@
                             </select>
                         </div>
                     </div>
+                    
+                    <!-- AI Assistant Settings -->
+                    <div class="settings-section">
+                        <h3><i data-lucide="sparkles" class="icon-sm"></i> <span data-i18n="ai.settings.title">Assistente de IA</span></h3>
+                        
+                        <div class="setting-item">
+                            <label for="gemini-api-key" data-i18n="ai.settings.apiKey">Chave API do Gemini</label>
+                            <div class="input-with-button">
+                                <input type="password" id="gemini-api-key" class="form-input" placeholder="AIzaSy...">
+                                <button id="gemini-test-btn" class="btn btn--secondary">
+                                    <i data-lucide="check-circle"></i>
+                                    <span data-i18n="ai.settings.testKey">Testar</span>
+                                </button>
+                            </div>
+                            <p class="setting-description">
+                                <i data-lucide="info" class="icon-sm"></i>
+                                <span data-i18n="ai.tutorial.note2">Sua chave é armazenada apenas localmente no navegador</span>
+                            </p>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label for="gemini-model" data-i18n="ai.settings.model">Modelo Gemini</label>
+                            <select id="gemini-model" class="form-input">
+                                <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash (5 RPM / 250K TPM)</option>
+                                <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite (10 RPM / 250K TPM)</option>
+                                <option value="gemini-3-flash">Gemini 3 Flash (5 RPM / 250K TPM)</option>
+                            </select>
+                            <p class="setting-description">
+                                <strong>Todos os modelos são gratuitos:</strong><br>
+                                • Gemini 2.5 Flash: Recomendado (5 req/min)<br>
+                                • Gemini 2.5 Flash Lite: Mais rápido (10 req/min)<br>
+                                • Gemini 3 Flash: Experimental (5 req/min)
+                            </p>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <button id="gemini-tutorial-btn" class="btn btn--link">
+                                <i data-lucide="help-circle"></i>
+                                <span data-i18n="ai.settings.tutorial">Como obter minha chave do Gemini?</span>
+                            </button>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="setting-ai-auto-suggest">
+                                <span data-i18n="ai.settings.autoSuggest">Ativar sugestões automáticas</span>
+                            </label>
+                            <p class="setting-description">Mostra sugestões AI ao detectar erros no código</p>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
                 <button id="btn-reset-settings" class="btn btn-secondary">
                     <i data-lucide="rotate-ccw" class="icon-sm"></i>
-                    Reset Defaults
+                    <span data-i18n="settings.reset">Reset Defaults</span>
                 </button>
                 <button id="btn-save-settings" class="btn btn-primary">
                     <i data-lucide="check" class="icon-sm"></i>
-                    Save
+                    <span data-i18n="button.save">Save</span>
                 </button>
             </div>
         </div>
@@ -1122,6 +1170,179 @@
         </div>
     </div>
 
+    <!-- AI Assistant Sidebar -->
+    <aside id="ai-sidebar" class="ai-sidebar ai-sidebar--hidden">
+        <div class="ai-sidebar__header">
+            <h3 data-i18n="ai.title">AI Assistant</h3>
+            <button id="ai-close-btn" class="btn-icon" aria-label="Close AI Assistant">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+        
+        <div class="ai-sidebar__conversations">
+            <select id="ai-conversation-select" class="conversation-select">
+                <option value="default">Conversa Principal</option>
+            </select>
+            <div class="conversation-actions">
+                <button id="ai-new-conversation-btn" class="btn-icon" title="Nova Conversa">
+                    <i data-lucide="plus"></i>
+                </button>
+                <button id="ai-rename-conversation-btn" class="btn-icon" title="Renomear">
+                    <i data-lucide="edit-2"></i>
+                </button>
+                <button id="ai-delete-conversation-btn" class="btn-icon" title="Deletar">
+                    <i data-lucide="trash-2"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="ai-sidebar__toolbar">
+            <button id="ai-clear-messages-btn" class="btn-icon" title="Limpar mensagens">
+                <i data-lucide="eraser"></i>
+            </button>
+            <button id="ai-export-btn" class="btn-icon" title="Exportar conversa">
+                <i data-lucide="download"></i>
+            </button>
+            <button id="ai-import-btn" class="btn-icon" title="Importar conversa">
+                <i data-lucide="upload"></i>
+            </button>
+        </div>
+        
+        <div class="ai-sidebar__messages" id="ai-messages">
+            <!-- Mensagens do chat -->
+        </div>
+        
+        <div class="ai-sidebar__input-container">
+            <textarea 
+                id="ai-input" 
+                placeholder="Descreva o script que deseja criar... (Ctrl+Enter para enviar)"
+                rows="3"
+            ></textarea>
+            <button id="ai-send-btn" class="btn btn--primary">
+                <i data-lucide="send"></i>
+            </button>
+        </div>
+        
+        <!-- Command Palette -->
+        <div id="ai-command-palette" class="ai-command-palette" style="display: none;">
+            <div class="ai-command-item" data-command="/explain">
+                <i data-lucide="help-circle"></i>
+                <div>
+                    <strong>/explain</strong>
+                    <span data-i18n="ai.command.explain">Explica o código selecionado</span>
+                </div>
+            </div>
+            <div class="ai-command-item" data-command="/fix">
+                <i data-lucide="wrench"></i>
+                <div>
+                    <strong>/fix</strong>
+                    <span data-i18n="ai.command.fix">Corrige erros do linter</span>
+                </div>
+            </div>
+            <div class="ai-command-item" data-command="/optimize">
+                <i data-lucide="zap"></i>
+                <div>
+                    <strong>/optimize</strong>
+                    <span data-i18n="ai.command.optimize">Otimiza o código</span>
+                </div>
+            </div>
+            <div class="ai-command-item" data-command="/translate">
+                <i data-lucide="languages"></i>
+                <div>
+                    <strong>/translate</strong>
+                    <span data-i18n="ai.command.translate">Traduz comentários</span>
+                </div>
+            </div>
+            <div class="ai-command-item" data-command="/document">
+                <i data-lucide="file-text"></i>
+                <div>
+                    <strong>/document</strong>
+                    <span data-i18n="ai.command.document">Adiciona documentação</span>
+                </div>
+            </div>
+            <div class="ai-command-item" data-command="/refactor">
+                <i data-lucide="code"></i>
+                <div>
+                    <strong>/refactor</strong>
+                    <span data-i18n="ai.command.refactor">Refatora código</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Diff Viewer Overlay -->
+    <div id="diff-viewer-overlay" class="diff-viewer-overlay" style="display: none;">
+        <div class="diff-viewer">
+            <div class="diff-viewer__header">
+                <span>Mudanças Propostas</span>
+                <div class="diff-viewer__actions">
+                    <button id="diff-accept-btn" class="btn btn--success">
+                        <i data-lucide="check"></i>
+                        <span>Aceitar</span>
+                    </button>
+                    <button id="diff-reject-btn" class="btn btn--danger">
+                        <i data-lucide="x"></i>
+                        <span>Rejeitar</span>
+                    </button>
+                </div>
+            </div>
+            <div id="diff-content" class="diff-viewer__content"></div>
+        </div>
+    </div>
+
+    <!-- Gemini Tutorial Modal -->
+    <div id="gemini-tutorial-modal" class="modal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-content--large">
+            <div class="modal-header">
+                <h2 data-i18n="ai.tutorial.title">Como Obter sua Chave do Google Gemini</h2>
+                <button id="btn-close-gemini-tutorial" class="modal-close-btn" aria-label="Fechar">
+                    <i data-lucide="x" class="icon-sm"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <ol class="tutorial-steps">
+                    <li>
+                        <strong data-i18n="ai.tutorial.step1">Acesse o Google AI Studio</strong>
+                        <p>Vá para <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="tutorial-link">https://aistudio.google.com/app/apikey</a></p>
+                    </li>
+                    <li>
+                        <strong data-i18n="ai.tutorial.step2">Faça login com sua conta Google</strong>
+                        <p data-i18n="ai.tutorial.step2Desc">Use qualquer conta Google pessoal</p>
+                    </li>
+                    <li>
+                        <strong data-i18n="ai.tutorial.step3">Clique em "Create API Key"</strong>
+                        <p data-i18n="ai.tutorial.step3Desc">Selecione um projeto existente ou crie um novo</p>
+                    </li>
+                    <li>
+                        <strong data-i18n="ai.tutorial.step4">Copie a chave gerada</strong>
+                        <p data-i18n="ai.tutorial.step4Desc">A chave começa com "AIzaSy..."</p>
+                    </li>
+                    <li>
+                        <strong data-i18n="ai.tutorial.step5">Cole a chave nas configurações</strong>
+                        <p>Escolha um modelo gratuito e clique em "Testar" para validar</p>
+                    </li>
+                </ol>
+                
+                <div class="tutorial-notes">
+                    <i data-lucide="alert-circle"></i>
+                    <div>
+                        <strong data-i18n="ai.tutorial.important">Importante:</strong>
+                        <ul>
+                            <li><strong>Modelos Gratuitos Disponíveis:</strong></li>
+                            <li>• Gemini 2.5 Flash: 5 req/min, 250K tokens/min (Recomendado)</li>
+                            <li>• Gemini 2.5 Flash Lite: 10 req/min, 250K tokens/min (Mais rápido)</li>
+                            <li>• Gemini 3 Flash: 5 req/min, 250K tokens/min (Experimental)</li>
+                            <li data-i18n="ai.tutorial.note2">Sua chave nunca é enviada para nossos servidores</li>
+                            <li data-i18n="ai.tutorial.note3">Mantenha sua chave em segurança</li>
+                            <li><strong>⚠️ Atenção:</strong> Não exceda os limites ou receberá erro de quota</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- SweetAlert2 for beautiful alerts -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     
@@ -1156,6 +1377,12 @@
     <script src="js/linter.js"></script>
     <script src="js/interpreter.js"></script>
     <script src="js/snippets.js"></script>
+    <script src="js/lesson-files.js"></script>
+    <script src="js/learning.js"></script>
+    <script src="js/gemini-client.js"></script>
+    <script src="js/diff-viewer.js"></script>
+    <script src="js/conversation-manager.js"></script>
+    <script src="js/ai-assistant.js"></script>
     <script src="js/main.js"></script>
     
     <!-- Initialize Lucide Icons -->

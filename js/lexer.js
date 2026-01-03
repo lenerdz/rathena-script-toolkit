@@ -343,8 +343,18 @@ class Lexer {
             case '.':
                 if (this.peek() === '@') {
                     // Scope variable prefix .@
-                    this.advance();
-                    this.scanIdentifier('.@');
+                    this.advance(); // consume @
+                    // Now we should be at the start of the variable name (e.g., 'm' in maxhp)
+                    // Verify there's an identifier after @
+                    const nextChar = this.peek();
+                    if (this.isAlpha(nextChar)) {
+                        this.scanIdentifier('.@');
+                    } else {
+                        // Edge case: .@ without identifier after it
+                        // This could happen with .@ followed by space or other character
+                        // Try to be more lenient - scan what we can
+                        this.scanIdentifier('.@');
+                    }
                 } else if (/[a-zA-Z_]/.test(this.peek())) {
                     // NPC variable prefix .
                     this.scanIdentifier('.');
@@ -614,9 +624,17 @@ class Lexer {
             return;
         }
         
-        // Decimal
+        // Decimal - integer part
         while (!this.isAtEnd() && this.isDigit(this.peek())) {
             value += this.advance();
+        }
+        
+        // Check for decimal point followed by digits
+        if (this.peek() === '.' && this.isDigit(this.peek(1))) {
+            value += this.advance(); // consume .
+            while (!this.isAtEnd() && this.isDigit(this.peek())) {
+                value += this.advance();
+            }
         }
         
         // Check for identifier starting with digit (like 4_M_BARBER, 1_F_MARIA)
@@ -637,7 +655,7 @@ class Lexer {
             return;
         }
         
-        this.addToken(TokenType.NUMBER, parseInt(value, 10), value);
+        this.addToken(TokenType.NUMBER, parseFloat(value), value);
     }
     
     /**
@@ -645,6 +663,7 @@ class Lexer {
      */
     scanIdentifier(prefix = '') {
         let value = prefix;
+        const startLength = value.length;
         
         while (!this.isAtEnd() && this.isAlphaNumeric(this.peek())) {
             value += this.advance();
@@ -654,6 +673,17 @@ class Lexer {
         if (this.peek() === '$') {
             value += this.advance();
         }
+        
+        // If we didn't scan anything beyond the prefix and there's no prefix,
+        // that's an error - but if there IS a prefix like .@ or @, create the token anyway
+        if (value.length === startLength && prefix.length === 0) {
+            // No identifier found at all
+            this.addError('Expected identifier');
+            return;
+        }
+        
+        // Even if we only have the prefix (like .@ without a name), create a token
+        // This is more forgiving and lets the parser handle it
         
         // Check for array index
         // Note: we don't consume array brackets here, they'll be separate tokens
